@@ -5,6 +5,7 @@ import { PressableScale } from "@/components/ui/PressableScale";
 import { RADIUS } from "@/constants/theme";
 import type { useGetMyComplaintsQuery } from "@/features/complaint/api/complaintApi";
 import { ComplaintStatusBadge } from "@/features/complaint/components/ComplaintStatusBadge";
+import { ComplaintDeadline } from "./ComplaintDeadline";
 import { formatDateTime } from "@/utils/format";
 import { Feather } from "@expo/vector-icons";
 import { Text, View } from "react-native";
@@ -86,6 +87,7 @@ export function ComplaintCard({ item, onPress }: { item: Item; onPress: () => vo
           </View>
         </View>
 
+        <ComplaintDeadline sla={item.sla} />
         <View className="flex-row items-center justify-between mt-3 pt-3 border-t border-line">
           <View className="flex-row items-center">
             <Feather name="clock" size={13} color={COLORS.inkMuted} />
