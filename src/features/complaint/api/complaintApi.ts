@@ -19,6 +19,7 @@ export type ComplaintStatus =
   | "CANCELLED";
 
 export type ComplaintListItem = {
+  sla?: { status: string; stage_label: string; due_at: string | null; urgent: boolean; response_due_at: string; decision_due_at: string } | null;
   id: number;
   code?: string | null;
   booking: number;

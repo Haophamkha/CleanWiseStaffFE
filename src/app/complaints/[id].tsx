@@ -11,6 +11,7 @@ import {
   useGetComplaintDetailQuery,
 } from "@/features/complaint/api/complaintApi";
 import { ComplaintStatusBadge } from "@/features/complaint/components/ComplaintStatusBadge";
+import { ComplaintDeadline } from "@/features/complaint/components/ComplaintDeadline";
 import { getErrorMessage } from "@/utils/apiError";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 import { showErrorToast, showSuccessToast } from "@/utils/toast";
@@ -56,7 +57,7 @@ export default function ComplaintDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const complaintId = Number(id);
 
-  const { data, isLoading } = useGetComplaintDetailQuery(complaintId);
+  const { data, isLoading } = useGetComplaintDetailQuery(complaintId, { pollingInterval: 30000 });
   const [cancelComplaint, { isLoading: cancelling }] =
     useCancelComplaintMutation();
   const [confirm, setConfirm] = useState(false);
@@ -164,6 +165,7 @@ export default function ComplaintDetailScreen() {
               </View>
             </Block>
 
+            <ComplaintDeadline sla={data.sla} />
             {data.content ? (
               <Block title={tr("M\u00f4 t\u1ea3")}>
                 <Text className="text-ink text-sm leading-5">{data.content}</Text>
