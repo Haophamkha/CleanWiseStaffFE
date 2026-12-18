@@ -136,6 +136,14 @@ export default function WithdrawModal({
           {formatVnd(w.submittedAmount, tr)}.
         </Text>
 
+        {!!w.selected && (
+          <View style={{ backgroundColor: COLORS.canvas, borderRadius: 14, padding: 14, marginBottom: 16 }}>
+            <Text style={{ color: COLORS.inkSoft, fontSize: 12 }}>{tr("Tài khoản nhận tiền")}</Text>
+            <Text style={{ color: COLORS.ink, fontWeight: "700", marginTop: 4 }}>{w.selected.bank_name} {w.selected.account_number_masked}</Text>
+            <Text style={{ color: COLORS.inkSoft, marginTop: 4 }}>{w.selected.account_holder_name}</Text>
+          </View>
+        )}
+
         <OtpInput value={w.otp} onChange={w.setOtp} invalid={!!w.message} />
         <ErrorBox text={w.message} />
 
@@ -203,11 +211,7 @@ export default function WithdrawModal({
         <TouchableOpacity
           onPress={() => {
             w.handleClose();
-            router.push(
-              (w.hasUnverifiedMethods
-                ? "/payment-methods"
-                : "/payment-methods/add") as any,
-            );
+            router.push("/payment-methods/add");
           }}
           activeOpacity={0.8}
           style={{
@@ -221,14 +225,10 @@ export default function WithdrawModal({
           }}
         >
           <Text style={{ fontWeight: "700", color: COLORS.primaryDark }}>
-            {w.hasUnverifiedMethods
-              ? tr("Xác minh tài khoản ngân hàng")
-              : tr("+ Thêm tài khoản ngân hàng")}
+            {tr("+ Thêm tài khoản ngân hàng")}
           </Text>
           <Text style={{ fontSize: 12, marginTop: 2, color: COLORS.inkSoft }}>
-            {w.hasUnverifiedMethods
-              ? tr("Hãy xác minh tài khoản đã lưu trước khi rút tiền.")
-              : tr("Bạn cần có tài khoản ngân hàng để rút tiền.")}
+            {tr("Bạn cần có tài khoản ngân hàng để rút tiền.")}
           </Text>
         </TouchableOpacity>
       ) : (
