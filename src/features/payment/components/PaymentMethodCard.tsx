@@ -11,7 +11,6 @@ type Props = {
   disabled: boolean;
   onSetDefault: (method: PaymentMethod) => void;
   onDelete: (method: PaymentMethod) => void;
-  onVerify: (method: PaymentMethod) => void;
 };
 
 export default function PaymentMethodCard({
@@ -19,23 +18,9 @@ export default function PaymentMethodCard({
   disabled,
   onSetDefault,
   onDelete,
-  onVerify,
 }: Props) {
   const { t: tr } = useTranslation();
   const { COLORS, SHADOWS } = useAppTheme();
-
-  const fullyVerified = method.verification_status === "VERIFIED";
-  const okShown = fullyVerified || method.verification_status === "SANDBOX_VERIFIED";
-  const failed = method.verification_status === "FAILED";
-  const pending = method.verification_status === "PENDING";
-  const statusLabel = okShown
-    ? tr("\u0110\u00e3 x\u00e1c minh")
-    : failed
-      ? tr("X\u00e1c minh th\u1ea5t b\u1ea1i")
-      : pending
-        ? tr("\u0110ang x\u00e1c minh")
-        : tr("Ch\u01b0a x\u00e1c minh");
-  const dot = okShown ? COLORS.success : failed ? COLORS.danger : COLORS.warning;
 
   return (
     <View
@@ -142,7 +127,7 @@ export default function PaymentMethodCard({
                   width: 7,
                   height: 7,
                   borderRadius: 4,
-                  backgroundColor: dot,
+                  backgroundColor: COLORS.primary,
                   marginRight: 6,
                 }}
               />
@@ -150,35 +135,16 @@ export default function PaymentMethodCard({
                 className="text-[11px]"
                 style={[TYPE.label, { color: ON_DARK.text }]}
               >
-                {statusLabel}
+                {tr("Đã lưu tài khoản")}
               </Text>
             </View>
           </View>
         </View>
 
         <View className="flex-row bg-surface" style={{ paddingHorizontal: 4 }}>
-          {!fullyVerified && (
-            <TouchableOpacity
-              className="flex-1 flex-row items-center justify-center"
-              style={{ minHeight: 48 }}
-              onPress={() => onVerify(method)}
-              disabled={disabled}
-            >
-              <Feather
-                name={pending ? "refresh-cw" : "shield"}
-                size={16}
-                color={COLORS.ink}
-              />
-              <Text className="text-ink ml-2 text-[13px]" style={TYPE.label}>
-                {tr("Ti\u1ebfp t\u1ee5c x\u00e1c minh")}
-              </Text>
-            </TouchableOpacity>
-          )}
           {!method.is_default && (
             <TouchableOpacity
-              className={`flex-1 flex-row items-center justify-center ${
-                !fullyVerified ? "border-l border-line" : ""
-              }`}
+              className="flex-1 flex-row items-center justify-center"
               style={{ minHeight: 48 }}
               onPress={() => onSetDefault(method)}
               disabled={disabled}
@@ -191,7 +157,7 @@ export default function PaymentMethodCard({
           )}
           <TouchableOpacity
             className={`${
-              method.is_default && fullyVerified ? "flex-1" : "flex-1 border-l border-line"
+              method.is_default ? "flex-1" : "flex-1 border-l border-line"
             } flex-row items-center justify-center`}
             style={{ minHeight: 48 }}
             onPress={() => onDelete(method)}

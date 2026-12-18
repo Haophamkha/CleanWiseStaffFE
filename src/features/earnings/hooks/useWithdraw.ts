@@ -61,11 +61,8 @@ export function useWithdraw({ walletBalance, onClose, onSuccess }: Params) {
   const { data: allMethods = [], isLoading: methodsLoading } =
     useGetPaymentMethodsQuery();
   const methods = useMemo(
-    () => allMethods.filter((m) => m.method_type === "BANK_ACCOUNT" && m.verification_status === "VERIFIED"),
+    () => allMethods.filter((m) => m.method_type === "BANK_ACCOUNT"),
     [allMethods, tr],
-  );
-  const hasUnverifiedMethods = allMethods.some(
-    (m) => m.method_type === "BANK_ACCOUNT" && m.verification_status !== "VERIFIED",
   );
   const selected =
     methods.find((m) => m.id === selectedId) ??
@@ -208,7 +205,6 @@ export function useWithdraw({ walletBalance, onClose, onSuccess }: Params) {
     hintText: tr("Ví ký quỹ phải giữ tối thiểu {{value0}}. Bạn có thể rút tối đa {{value1}}.", { value0: formatVnd(MIN_ESCROW_BALANCE, tr), value1: formatVnd(maxWithdrawable, tr) }),
     quickAmounts,
     methods,
-    hasUnverifiedMethods,
     methodsLoading,
     selected,
     selectMethod: setSelectedId,

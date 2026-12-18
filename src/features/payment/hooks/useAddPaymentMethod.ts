@@ -4,14 +4,12 @@ import {
     useCreateBankPaymentMethodMutation,
     useGetBankCatalogQuery,
     useGetPaymentMethodOptionsQuery,
-    useStartBankAccountVerificationMutation,
-    useConfirmBankAccountVerificationMutation,
 } from "@/features/payment/api/paymentMethodApi";
 import type {
     BankCatalogItem,
     PaymentMethodOption,
 } from "@/features/payment/types/PaymentMethod";
-import { showErrorToast, showSuccessToast } from "@/utils/toast";
+import { showSuccessToast } from "@/utils/toast";
 import type { Feather } from "@expo/vector-icons";
 import { goBackOrReplace } from "@/utils/navigation";
 import { useMemo, useState, type ComponentProps } from "react";
@@ -52,10 +50,6 @@ export function useAddPaymentMethod() {
   );
   const [accountNumber, setAccountNumber] = useState("");
   const [accountHolderName, setAccountHolderName] = useState("");
-  const [identity, setIdentity] = useState("");
-  const [mobile, setMobile] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpMethodId, setOtpMethodId] = useState<number | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [isDefault, setIsDefault] = useState(false);
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -71,12 +65,6 @@ export function useAddPaymentMethod() {
   } = useGetBankCatalogQuery(undefined, { skip: step !== "bank-form" });
   const [createBankMethod, { isLoading: isSaving }] =
     useCreateBankPaymentMethodMutation();
-  const [startVerification, { isLoading: isStartingVerification }] =
-    useStartBankAccountVerificationMutation();
-  const [confirmVerification, { isLoading: isConfirming }] =
-    useConfirmBankAccountVerificationMutation();
-  const isBusy = isSaving || isStartingVerification || isConfirming;
-
   const visibleOptions = useMemo<PaymentMethodOption[]>(
     () =>
       options.length
@@ -108,7 +96,7 @@ export function useAddPaymentMethod() {
   );
 
   const handleBack = () => {
-    if (isBusy) return;
+    if (isSaving) return;
     if (step === "bank-form") {
       setStep("options");
       setError("");
@@ -155,16 +143,9 @@ export function useAddPaymentMethod() {
     if (accountHolderName.trim().length < 2) {
       return setError(tr("Vui lòng nhập tên chủ tài khoản."));
     }
-    if (!/^\d{9,14}$/.test(identity)) {
-      return setError(tr("CCCD/CMND Sandbox phải gồm từ 9 đến 14 chữ số."));
-    }
-    if (!/^0\d{9}$/.test(mobile)) {
-      return setError(tr("Số điện thoại Sandbox phải gồm 10 chữ số và bắt đầu bằng 0."));
-    }
-
     setError("");
     try {
-      const method = await createBankMethod({
+      await createBankMethod({
         bank_bin: selectedBank.bin,
         bank_code: selectedBank.code,
         bank_name: selectedBank.short_name || selectedBank.name,
@@ -174,35 +155,9 @@ export function useAddPaymentMethod() {
         is_default: isDefault,
       }).unwrap();
       showSuccessToast(tr("Đã thêm tài khoản ngân hàng"));
-      try {
-        const result = await startVerification({ id: method.id, identity, mobile }).unwrap();
-        if (result.requires_otp) {
-          setOtpMethodId(method.id);
-          return;
-        }
-      } catch (verificationError: any) {
-        showSuccessToast(
-          tr("Tài khoản đã được lưu"),
-          verificationError?.data?.message ?? tr("Bạn có thể thử lại trong danh sách tài khoản."),
-        );
-        goBackOrReplace("/payment-methods");
-        return;
-      }
       goBackOrReplace("/payment-methods");
     } catch (requestError) {
       setError(getFirstError(requestError, tr));
-    }
-  };
-
-  const handleConfirmOtp = async () => {
-    if (!otpMethodId) return;
-    try {
-      await confirmVerification({ id: otpMethodId, otp }).unwrap();
-      showSuccessToast(tr("Xác minh Sandbox TINGEE thành công"));
-      setOtpMethodId(null);
-      goBackOrReplace("/payment-methods");
-    } catch (verificationError: any) {
-      showErrorToast(tr("OTP chưa hợp lệ"), verificationError?.data?.message ?? tr("Vui lòng thử lại."));
     }
   };
 
@@ -210,7 +165,7 @@ export function useAddPaymentMethod() {
     step,
     headerTitle:
       step === "options" ? tr("Thêm phương thức") : tr("Thêm tài khoản ngân hàng"),
-    isSaving: isBusy,
+    isSaving,
     error,
     handleBack,
     handleSubmit,
@@ -237,16 +192,6 @@ export function useAddPaymentMethod() {
     changeAccountNumber,
     accountHolderName,
     changeAccountHolderName,
-    identity,
-    setIdentity,
-    mobile,
-    setMobile,
-    otp,
-    setOtp,
-    otpMethodId,
-    setOtpMethodId,
-    handleConfirmOtp,
-    isConfirming,
     displayName,
     setDisplayName,
     isDefault,
