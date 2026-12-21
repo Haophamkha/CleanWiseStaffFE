@@ -195,12 +195,33 @@ export const jobsApi = baseApi.injectEndpoints({
 
     getMySchedules: builder.query<WorkerMySchedule[], MySchedulesParams | void>(
       {
-        query: (params) => ({
-          url: "/api/worker/schedules/my-schedules/",
-          method: "GET",
-          params: params ? { ...params } : undefined,
-        }),
-        transformResponse: (r: any) => unwrapList<WorkerMySchedule>(r),
+        queryFn: async (params, _api, _options, baseQuery) => {
+          const request = { url: "/api/worker/schedules/my-schedules/", method: "GET" };
+          const hasDateFilter = !!(params && (params.date_from || params.date_to));
+          const first = await baseQuery({
+            ...request,
+            params: hasDateFilter ? { ...params, page: 1, page_size: 50 } : params ? { ...params } : undefined,
+          });
+          if (first.error) return { error: first.error };
+          if (!hasDateFilter) return { data: unwrapList<WorkerMySchedule>(first.data) };
+
+          // Calendar and Home need every session in the requested date range.
+          let page = unwrapPaginated<WorkerMySchedule>(first.data);
+          const schedules = [...page.results];
+          for (let pageNumber = 2; page.has_next; pageNumber++) {
+            const next = await baseQuery({
+              ...request,
+              params: { ...params, page: pageNumber, page_size: 50 },
+            });
+            if (next.error) return { error: next.error };
+            page = unwrapPaginated<WorkerMySchedule>(next.data);
+            if (page.page !== pageNumber) {
+              return { error: { data: "Invalid schedule pagination response" } };
+            }
+            schedules.push(...page.results);
+          }
+          return { data: schedules };
+        },
         providesTags: (result) =>
           result
             ? [

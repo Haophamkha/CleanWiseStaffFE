@@ -36,6 +36,7 @@ export type WeekDayCell = {
 
 export type ScheduleRow = {
   id: number;
+  bookingId: number;
   status: ScheduleStatus;
   startLabel: string;
   endLabel: string;
@@ -98,10 +99,12 @@ export function useSchedule() {
   const [weekStart, setWeekStart] = useState(() => getWeekStart(new Date()));
   const [selectedDate, setSelectedDate] = useState(() => new Date());
 
-  const { data, isLoading, isFetching, refetch } =
-    useGetMySchedulesQuery({ date_from: toYMD(weekStart), date_to: toYMD(addDays(weekStart, 6)), page_size: 50 } as any);
+  const { currentData, isFetching, isError, refetch } = useGetMySchedulesQuery(
+    { date_from: toYMD(weekStart), date_to: toYMD(addDays(weekStart, 6)) },
+    { refetchOnMountOrArgChange: true },
+  );
 
-  const schedules = useMemo(() => (data ?? []) as WorkerMySchedule[], [data, tr]);
+  const schedules = useMemo<WorkerMySchedule[]>(() => currentData ?? [], [currentData]);
 
   const weekDays = useMemo(
     () => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)),
@@ -142,6 +145,7 @@ export function useSchedule() {
     () =>
       selectedList.map((s, index) => ({
         id: s.id,
+        bookingId: s.booking_id,
         status: s.status,
         startLabel: formatTime(s.scheduled_start, tr),
         endLabel: formatTime(s.scheduled_end, tr),
@@ -181,9 +185,10 @@ export function useSchedule() {
   };
 
   return {
-    isLoading,
+    isLoading: isFetching && !currentData,
+    isError,
     isRefreshing: isFetching,
-    refresh: refetch,
+    refresh: () => { void refetch(); },
     monthLabel: tr("Tháng {{value0}}", { value0: weekStart.getMonth() + 1 }),
     yearLabel: String(weekStart.getFullYear()),
     days,
@@ -201,11 +206,11 @@ export function useSchedule() {
     goToday,
     goBack: () =>
       router.canGoBack() ? router.back() : router.replace("/(tabs)/home"),
-    openSchedule: (id: number) =>
+    openSchedule: (id: number, bookingId: number) =>
       navigateOnce(() =>
         router.push({
           pathname: "/jobs/[id]",
-          params: { id: String(id), source: "mine" },
+          params: { id: String(id), source: "mine", bookingId: String(bookingId) },
         }),
       ),
     goAvailableJobs: () =>
