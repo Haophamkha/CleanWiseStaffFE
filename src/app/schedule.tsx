@@ -42,6 +42,16 @@ function ScheduleContent() {
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={COLORS.primary} size="large" />
         </View>
+      ) : s.isError ? (
+        <View className="px-5 pt-3">
+          <EmptyState
+            icon="alert-circle"
+            title={tr("Không tải được dữ liệu")}
+            message={tr("Kiểm tra kết nối và thử lại.")}
+            actionLabel={tr("Thử lại")}
+            onAction={s.refresh}
+          />
+        </View>
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}

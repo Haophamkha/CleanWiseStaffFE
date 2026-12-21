@@ -97,7 +97,7 @@ export default function HomeScreen() {
                       
 <TodayScheduleCard
                     schedule={s}
-                    onPress={() => openJob(s.id)}
+                    onPress={() => openJob(s.id, s.booking_id)}
                   />
                     </View>
                   </View>

@@ -74,7 +74,7 @@ function StatusDot({ color, pulse }: { color: string; pulse: boolean }) {
 
 type ScheduleTimelineItemProps = {
   row: ScheduleRow;
-  onPress: (id: number) => void;
+  onPress: (id: number, bookingId: number) => void;
   /** Thứ tự trong danh sách, dùng để xếp so le animation */
   index?: number;
 };
@@ -116,7 +116,7 @@ export const ScheduleTimelineItem = memo(function ScheduleTimelineItem({
         </View>
 
         <PressableScale
-          onPress={() => onPress(row.id)}
+          onPress={() => onPress(row.id, row.bookingId)}
           accessibilityRole="button"
           containerStyle={{ flex: 1, marginLeft: 8, marginBottom: 20 }}
         >

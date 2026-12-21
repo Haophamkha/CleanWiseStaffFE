@@ -39,8 +39,9 @@ export function useHomeData() {
   const { data: profile, isLoading } = useGetWorkerProfileQuery();
   const isActive = profile?.status === "ACTIVE";
 
-  const { data: mySchedules, isLoading: isLoadingSchedules } =
-    useGetMySchedulesQuery({ date_from: toYMD(new Date()), date_to: toYMD(new Date()), page_size: 50 } as any, { skip: !isActive });
+  const today = toYMD(new Date());
+  const { currentData: mySchedules, isLoading: isLoadingSchedules } =
+    useGetMySchedulesQuery({ date_from: today, date_to: today }, { skip: !isActive, refetchOnMountOrArgChange: true });
 
   const todaySchedules = useMemo(() => {
     const today = new Date();
@@ -77,11 +78,11 @@ export function useHomeData() {
 
   const openSchedule = () => navigateOnce(() => router.push("/schedule"));
 
-  const openJob = (id: number) =>
+  const openJob = (id: number, bookingId: number) =>
     navigateOnce(() =>
       router.push({
         pathname: "/jobs/[id]",
-        params: { id: String(id), source: "mine" },
+        params: { id: String(id), source: "mine", bookingId: String(bookingId) },
       }),
     );
 

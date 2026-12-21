@@ -125,6 +125,8 @@ export interface AvailableSchedulesParams {
 export interface MySchedulesParams {
   status?: ScheduleStatus;
   booking_id?: number;
+  date_from?: string;
+  date_to?: string;
 }
 
 export interface SchedulePackageGroup {
